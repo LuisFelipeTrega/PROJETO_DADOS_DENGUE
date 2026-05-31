@@ -3,6 +3,9 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pandas import DataFrame
 
+import helpers
+
+
 
 def render(df: DataFrame):
     st.title("Dengue Grave e Sinais de Alarme")
@@ -12,6 +15,7 @@ def render(df: DataFrame):
 
     __taxa_de_letalidade__(df.copy())
 
+    __idades__(df.copy())
 
 
 
@@ -44,6 +48,17 @@ def __taxa_de_letalidade__(df : DataFrame):
     letalidade = (obitos / infectados) * 100
 
     st.metric("Taxa de letalidade", f"{letalidade:.3f}")
+
+
+
+
+def __idades__(df: DataFrame):
+
+   df = helpers.idade_real(df)
+
+   count = df["IDADE_REAL"].value_counts().sort_index()
+
+   st.bar_chart(count, x_label="Idade", y_label="Quantidade de casos")
 
 
 
