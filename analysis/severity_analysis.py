@@ -17,10 +17,17 @@ def render(df: DataFrame):
 
     __idades__(df.copy())
 
+    __hospitalizacoes__(df.copy())
+
+    __tempo_hospitalizacoes__(df.copy())
 
 
 
 def __tempo_medio_obito__(df : DataFrame):
+
+    st.title("Óbitos")
+
+
     dfc = df.dropna(subset=['DT_OBITO', 'DT_SIN_PRI']).copy()
 
     dfc["DT_OBITO"] = pd.to_datetime(dfc["DT_OBITO"], format="mixed")
@@ -53,13 +60,54 @@ def __taxa_de_letalidade__(df : DataFrame):
 
 
 def __idades__(df: DataFrame):
+    st.title("Idades")
 
-   df = helpers.idade_real(df)
+    df = helpers.idade_real(df)
 
-   count = df["IDADE_REAL"].value_counts().sort_index()
+    count = df["IDADE_REAL"].value_counts().sort_index()
 
-   st.bar_chart(count, x_label="Idade", y_label="Quantidade de casos")
-
-
+    st.bar_chart(count, x_label="Idade", y_label="Quantidade de casos")
 
 
+
+
+def __hospitalizacoes__(df: DataFrame):
+
+    st.title("Hospitalizações")
+
+    hospitalizados = df[df["HOSPITALIZ"] == 1]
+    sem_ignorados = df[df["HOSPITALIZ"] != 9]
+    total = len(df)
+
+    quant = len(hospitalizados)
+
+    porc = (quant / total) * 100
+
+    st.metric("Porcentagem de hospitalizações confirmadas", f"{porc:.2f}%")
+
+    st.metric("Número total de hospitalizações", f"{quant}")
+
+
+def __tempo_hospitalizacoes__(df: DataFrame):
+
+    st.title("Tempo de hospitalização")
+
+    dfc = df.dropna(subset=['DT_INTERNA', 'DT_ENCERRA']).copy()
+
+    dfc["DT_INTERNA"] = pd.to_datetime(dfc["DT_INTERNA"], format="mixed")
+    dfc["DT_ENCERRA"] = pd.to_datetime(dfc["DT_ENCERRA"], format="mixed")
+
+    filtered = dfc[['DT_INTERNA','DT_ENCERRA']].copy()
+
+    filtered["INT_ATE_ENC"] =  filtered['DT_ENCERRA'] - filtered['DT_INTERNA']
+    filtered["DIAS_ATE_ENC"] = filtered["INT_ATE_ENC"].dt.days
+
+    clean = filtered[filtered["DIAS_ATE_ENC"] >= 0]
+
+    count = clean["DIAS_ATE_ENC"].value_counts().sort_index()
+
+    st.bar_chart(count, x_label="Dias até encerramento após hospitalização", y_label="Casos")
+
+    media = clean["DIAS_ATE_ENC"].mean()
+
+    st.metric("Média de dias até encerramento", f"{media:.2f}")
