@@ -54,7 +54,7 @@ def __taxa_de_letalidade__(df : DataFrame):
 
     letalidade = (obitos / infectados) * 100
 
-    st.metric("Taxa de letalidade", f"{letalidade:.3f}")
+    st.metric("Taxa de letalidade", f"{letalidade*100:.2f}%")
 
 
 
@@ -68,7 +68,17 @@ def __idades__(df: DataFrame):
 
     st.bar_chart(count, x_label="Idade", y_label="Quantidade de casos")
 
+    df = df[df["DT_OBITO"].notna()]
 
+    count_obitos = df["IDADE_REAL"].value_counts().sort_index()
+
+    st.subheader("Óbito por idade")
+
+    st.bar_chart(count_obitos, x_label="Idade", y_label="Quantidade de óbitos")
+
+    total_obitos = len(df)
+
+    st.metric("Total de óbitos", total_obitos)
 
 
 def __hospitalizacoes__(df: DataFrame):
@@ -76,7 +86,8 @@ def __hospitalizacoes__(df: DataFrame):
     st.title("Hospitalizações")
 
     hospitalizados = df[df["HOSPITALIZ"] == 1]
-    sem_ignorados = df[df["HOSPITALIZ"] != 9]
+
+
     total = len(df)
 
     quant = len(hospitalizados)
@@ -102,7 +113,7 @@ def __tempo_hospitalizacoes__(df: DataFrame):
     filtered["INT_ATE_ENC"] =  filtered['DT_ENCERRA'] - filtered['DT_INTERNA']
     filtered["DIAS_ATE_ENC"] = filtered["INT_ATE_ENC"].dt.days
 
-    clean = filtered[filtered["DIAS_ATE_ENC"] >= 0]
+    clean = filtered[(filtered["DIAS_ATE_ENC"] >= 0) & (filtered["DIAS_ATE_ENC"] < 120)]
 
     count = clean["DIAS_ATE_ENC"].value_counts().sort_index()
 

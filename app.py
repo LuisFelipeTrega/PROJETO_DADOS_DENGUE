@@ -17,12 +17,13 @@ peek = ibge[:1000]
 bar = st.sidebar
 
 
-tab = bar.selectbox("Selecione a aba", ["Fatores de risco, gravidade e mortalidade"])
+tab = bar.selectbox("Selecione a aba", ["Óbitos e Hospitalizações"])
 
 
 
 match tab:
-   case "Fatores de risco, gravidade e mortalidade":
+   case "Óbitos e Hospitalizações":
        analysis.severity_analysis.render(dengue_df)
+
 
 
